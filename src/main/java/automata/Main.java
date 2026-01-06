@@ -1,9 +1,13 @@
 package automata;
 
+import automata.convert.SubsetConstruction;
 import automata.convert.ThompsonBuilder;
+import automata.io.FsaTextParser;
 import automata.io.FsaTextWriter;
 import automata.model.FSA;
 import automata.regex.RegexParser;
+
+import java.io.InputStreamReader;
 
 /**
  * Command line entry point for the automata toolkit.
@@ -19,6 +23,7 @@ public class Main {
             }
             switch (args[0]) {
                 case "nfa" -> runNfa(requireArg(args, 1, "a regex pattern"));
+                case "dfa" -> runDfa();
                 default -> {
                     System.err.println("Unknown command: " + args[0]);
                     printUsage();
@@ -37,6 +42,16 @@ public class Main {
         System.out.print(FsaTextWriter.write(nfa));
     }
 
+    private static void runDfa() throws Exception {
+        FSA fsa = readFsa(new InputStreamReader(System.in));
+        FSA dfa = new SubsetConstruction().determinize(fsa);
+        System.out.print(FsaTextWriter.write(dfa));
+    }
+
+    private static FSA readFsa(java.io.Reader source) throws Exception {
+        return FsaTextParser.parse(source);
+    }
+
     private static String requireArg(String[] args, int index, String description) {
         if (index >= args.length) {
             throw new IllegalArgumentException("Missing argument: " + description);
@@ -50,6 +65,7 @@ public class Main {
 
                 Commands:
                   nfa <pattern>                Build an NFA from a regex pattern (Thompson construction)
+                  dfa                          Read an NFA/DFA from stdin, print the determinized DFA
                 """);
     }
 }
