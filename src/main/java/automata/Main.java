@@ -1,5 +1,6 @@
 package automata;
 
+import automata.convert.DfaMinimizer;
 import automata.convert.SubsetConstruction;
 import automata.convert.ThompsonBuilder;
 import automata.io.FsaTextParser;
@@ -24,6 +25,7 @@ public class Main {
             switch (args[0]) {
                 case "nfa" -> runNfa(requireArg(args, 1, "a regex pattern"));
                 case "dfa" -> runDfa();
+                case "minimize" -> runMinimize();
                 default -> {
                     System.err.println("Unknown command: " + args[0]);
                     printUsage();
@@ -48,6 +50,13 @@ public class Main {
         System.out.print(FsaTextWriter.write(dfa));
     }
 
+    private static void runMinimize() throws Exception {
+        FSA fsa = readFsa(new InputStreamReader(System.in));
+        FSA dfa = fsa.isNonDeterministic() ? new SubsetConstruction().determinize(fsa) : fsa;
+        FSA minimal = new DfaMinimizer().minimize(dfa);
+        System.out.print(FsaTextWriter.write(minimal));
+    }
+
     private static FSA readFsa(java.io.Reader source) throws Exception {
         return FsaTextParser.parse(source);
     }
@@ -66,6 +75,7 @@ public class Main {
                 Commands:
                   nfa <pattern>                Build an NFA from a regex pattern (Thompson construction)
                   dfa                          Read an NFA/DFA from stdin, print the determinized DFA
+                  minimize                     Read an NFA/DFA from stdin, print the minimal DFA
                 """);
     }
 }
