@@ -1,6 +1,7 @@
 package automata;
 
 import automata.convert.DfaMinimizer;
+import automata.convert.KleeneRegexBuilder;
 import automata.convert.SubsetConstruction;
 import automata.convert.ThompsonBuilder;
 import automata.io.FsaTextParser;
@@ -23,6 +24,7 @@ public class Main {
                 return;
             }
             switch (args[0]) {
+                case "regex" -> runRegex();
                 case "nfa" -> runNfa(requireArg(args, 1, "a regex pattern"));
                 case "dfa" -> runDfa();
                 case "minimize" -> runMinimize();
@@ -36,6 +38,19 @@ public class Main {
             System.err.println(e.getMessage());
             System.exit(1);
         }
+    }
+
+    private static void runRegex() throws Exception {
+        FSA fsa = readFsa(new InputStreamReader(System.in));
+        if (fsa.isNonDeterministic()) {
+            System.out.println("FSA is non-deterministic.");
+            return;
+        }
+        if (fsa.hasUnreachableStates()) {
+            System.out.println("Some states are disjoint.");
+            return;
+        }
+        System.out.println(new KleeneRegexBuilder().build(fsa));
     }
 
     private static void runNfa(String pattern) {
@@ -73,6 +88,7 @@ public class Main {
                 Usage: automata-toolkit <command> [arguments]
 
                 Commands:
+                  regex                        Read an FSA from stdin, print an equivalent regex
                   nfa <pattern>                Build an NFA from a regex pattern (Thompson construction)
                   dfa                          Read an NFA/DFA from stdin, print the determinized DFA
                   minimize                     Read an NFA/DFA from stdin, print the minimal DFA
