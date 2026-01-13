@@ -1,5 +1,6 @@
 package automata;
 
+import automata.compare.EquivalenceChecker;
 import automata.convert.DfaMinimizer;
 import automata.convert.KleeneRegexBuilder;
 import automata.convert.SubsetConstruction;
@@ -9,6 +10,7 @@ import automata.io.FsaTextWriter;
 import automata.model.FSA;
 import automata.regex.RegexParser;
 
+import java.io.FileReader;
 import java.io.InputStreamReader;
 
 /**
@@ -28,6 +30,7 @@ public class Main {
                 case "nfa" -> runNfa(requireArg(args, 1, "a regex pattern"));
                 case "dfa" -> runDfa();
                 case "minimize" -> runMinimize();
+                case "equivalent" -> runEquivalent(requireArg(args, 1, "the first file"), requireArg(args, 2, "the second file"));
                 default -> {
                     System.err.println("Unknown command: " + args[0]);
                     printUsage();
@@ -72,6 +75,13 @@ public class Main {
         System.out.print(FsaTextWriter.write(minimal));
     }
 
+    private static void runEquivalent(String firstFile, String secondFile) throws Exception {
+        FSA a = readFsa(new FileReader(firstFile));
+        FSA b = readFsa(new FileReader(secondFile));
+        boolean equivalent = new EquivalenceChecker().areEquivalent(a, b);
+        System.out.println(equivalent ? "Equivalent." : "Not equivalent.");
+    }
+
     private static FSA readFsa(java.io.Reader source) throws Exception {
         return FsaTextParser.parse(source);
     }
@@ -92,6 +102,7 @@ public class Main {
                   nfa <pattern>                Build an NFA from a regex pattern (Thompson construction)
                   dfa                          Read an NFA/DFA from stdin, print the determinized DFA
                   minimize                     Read an NFA/DFA from stdin, print the minimal DFA
+                  equivalent <file1> <file2>   Check whether two automata accept the same language
                 """);
     }
 }
