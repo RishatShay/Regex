@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automata Theory Toolkit</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --border: #2a2e38;
+    --text: #e6e8ef;
+    --muted: #8a90a2;
+    --accent: #6ea8fe;
+    --accent-dim: #3d5a8a;
+    --ok: #4ade80;
+    --err: #f87171;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    padding: 2rem 1.25rem 4rem;
+  }
+  header {
+    max-width: 880px;
+    margin: 0 auto 2rem;
+    text-align: center;
+  }
+  header h1 { margin: 0 0 0.4rem; font-size: 1.6rem; }
+  header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  main {
+    max-width: 880px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+  }
+  .card h2 {
+    margin: 0 0 0.9rem;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .card h2 .step {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border-radius: 999px;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+  .row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .col { flex: 1 1 260px; min-width: 0; }
+  input[type=text], textarea {
+    width: 100%;
+    background: #0d0f14;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 0.7rem;
+    font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+    font-size: 0.85rem;
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  textarea { min-height: 100px; }
+  textarea.flash, input.flash {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(110, 168, 254, 0.25);
+  }
+  button.ghost:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  button {
+    background: var(--accent);
+    color: #0d0f14;
+    border: none;
+    border-radius: 8px;
+    padding: 0.55rem 1rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:hover { filter: brightness(1.08); }
+  button.ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    font-weight: 500;
+  }
+  button.ghost:hover { color: var(--text); border-color: var(--accent-dim); }
+  .actions { display: flex; gap: 0.6rem; margin: 0.7rem 0; flex-wrap: wrap; }
+  .output-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.35rem;
+  }
+  .output-label span { color: var(--muted); font-size: 0.8rem; }
+  .result {
+    font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+    font-size: 0.9rem;
+    padding: 0.6rem 0.7rem;
+    border-radius: 8px;
+    background: #0d0f14;
+    border: 1px solid var(--border);
+    min-height: 1.4rem;
+    word-break: break-all;
+  }
+  .result.ok { color: var(--ok); }
+  .result.err { color: var(--err); }
+  footer {
+    max-width: 880px;
+    margin: 2rem auto 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Automata Theory Toolkit</h1>
+  <p>regex &rarr; NFA &rarr; DFA &rarr; minimal DFA &rarr; regex</p>
+</header>
+
+<main>
+
+  <section class="card">
+    <h2><span class="step">1</span> Regex &rarr; NFA (Thompson's construction)</h2>
+    <div class="row">
+      <div class="col" style="flex: 3 1 320px;">
+        <input type="text" id="pattern" value="a(b|c)*d|a(b|c)*e">
+      </div>
+      <button onclick="buildNfa()">Build NFA</button>
+    </div>
+    <div class="actions">
+      <button class="ghost" onclick="copy('nfaOut', 'dfaIn')">&darr; use as input in step 2</button>
+    </div>
+    <div class="output-label"><span>NFA (text format)</span></div>
+    <textarea id="nfaOut" readonly></textarea>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">2</span> NFA/DFA &rarr; DFA (subset construction)</h2>
+    <textarea id="dfaIn" placeholder="type=[non-deterministic]&#10;states=[...]&#10;alphabet=[...]&#10;initial=[...]&#10;accepting=[...]&#10;transitions=[...]"></textarea>
+    <div class="actions">
+      <button onclick="buildDfa()">Determinize</button>
+      <button class="ghost" onclick="copy('dfaOut', 'minIn')">&darr; use as input in step 3</button>
+    </div>
+    <div class="output-label"><span>DFA (text format)</span></div>
+    <textarea id="dfaOut" readonly></textarea>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">3</span> DFA &rarr; minimal DFA (Myhill&ndash;Nerode)</h2>
+    <textarea id="minIn" placeholder="paste a DFA here, or use the output of step 2"></textarea>
+    <div class="actions">
+      <button onclick="buildMinimal()">Minimize</button>
+      <button class="ghost" onclick="copy('minOut', 'regexIn')">&darr; use as input in step 4</button>
+    </div>
+    <div class="output-label"><span>Minimal DFA (text format)</span></div>
+    <textarea id="minOut" readonly></textarea>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">4</span> Automaton &rarr; regex (Kleene's theorem)</h2>
+    <textarea id="regexIn" placeholder="paste any automaton here"></textarea>
+    <div class="actions">
+      <button onclick="buildRegex()">Convert to regex</button>
+    </div>
+    <div class="output-label"><span>Result</span></div>
+    <div class="result" id="regexOut"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">5</span> Equivalence check</h2>
+    <div class="row">
+      <div class="col">
+        <div class="output-label"><span>Automaton A</span></div>
+        <textarea id="eqA" placeholder="first automaton"></textarea>
+      </div>
+      <div class="col">
+        <div class="output-label"><span>Automaton B</span></div>
+        <textarea id="eqB" placeholder="second automaton"></textarea>
+      </div>
+    </div>
+    <div class="actions">
+      <button onclick="checkEquivalent()">Check equivalence</button>
+    </div>
+    <div class="output-label"><span>Result</span></div>
+    <div class="result" id="eqOut"></div>
+  </section>
+
+</main>
+
+<footer>
+  Full CLI, tests and the theory behind each step live in the
+  <a href="https://github.com" target="_blank" rel="noopener">repository</a> under <code>Theory/</code>.
+</footer>
+
+<script>
+async function postJson(url, payload) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return response.json();
+}
+
+function flash(el) {
+  el.classList.add('flash');
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => el.classList.remove('flash'), 900);
+}
+
+function copy(fromId, toId) {
+  const from = document.getElementById(fromId);
+  const to = document.getElementById(toId);
+  if (!from.value.trim()) {
+    flash(from);
+    return;
+  }
+  to.value = from.value;
+  flash(to);
+  to.focus();
+}
+
+function fillTextarea(id, data) {
+  const el = document.getElementById(id);
+  el.value = data.error ? ('Error: ' + data.error) : data.result;
+}
+
+function fillResult(id, data) {
+  const el = document.getElementById(id);
+  el.textContent = data.error ? ('Error: ' + data.error) : data.result;
+  el.className = 'result ' + (data.error ? 'err' : 'ok');
+}
+
+async function buildNfa() {
+  const data = await postJson('/api/nfa', { pattern: document.getElementById('pattern').value });
+  fillTextarea('nfaOut', data);
+}
+
+async function buildDfa() {
+  const data = await postJson('/api/dfa', { fsa: document.getElementById('dfaIn').value });
+  fillTextarea('dfaOut', data);
+}
+
+async function buildMinimal() {
+  const data = await postJson('/api/minimize', { fsa: document.getElementById('minIn').value });
+  fillTextarea('minOut', data);
+}
+
+async function buildRegex() {
+  const data = await postJson('/api/regex', { fsa: document.getElementById('regexIn').value });
+  fillResult('regexOut', data);
+}
+
+async function checkEquivalent() {
+  const data = await postJson('/api/equivalent', {
+    a: document.getElementById('eqA').value,
+    b: document.getElementById('eqB').value,
+  });
+  fillResult('eqOut', data);
+}
+</script>
+
+</body>
+</html>
