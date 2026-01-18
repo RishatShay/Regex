@@ -1,0 +1,6 @@
+type=[deterministic]
+states=[a,b]
+alphabet=[0,1]
+initial=[a]
+accepting=[b]
+transitions=[a>0>a,a>1>b,b>0>a,b>1>b]
